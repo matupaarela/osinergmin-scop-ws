@@ -1,0 +1,214 @@
+<html><head>
+<title>Sistema de Control de Ordenes de Pedidos</title>
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
+<meta name="author" content="OSINERG">
+
+<meta http-equiv="Content-Type" content="text/html">
+<link href="../../include/estilos.css" rel="stylesheet" type="text/css">
+<script type="text/javascript">
+function anular_orden(indice){
+
+   if (confirm("Esta seguro que desea anular esta Orden?"))    
+   { // alert("Esta OK");
+     location.href = "../../servlet/com.osinerg.scop.servlets.OrdenPedidoAnularServlet?indice="+indice;
+   
+    }
+}
+
+function ver_movimiento(codigo_autorizacion) {
+ param="?txt_autorizacion="+codigo_autorizacion; 
+ //ruta="orden_movimiento.jsp"+param;
+ ruta = "../../servlet/com.osinerg.scop.servlets.CargarMovimientoOrdenPedidoServlet"+param;
+ window.open(ruta,"detalle","status=no,scrollbars=yes,toolbar=no,menubar=no,location=no,directories=no,resizable=yes,width=500 height=400,top=60,left=100");
+}
+function showBtn() {
+		parent.mostrarImagenes(true);
+}
+
+function showMsg() {
+	msg = '';
+	if (msg!=""){
+		alert(msg);
+		return;
+	}
+}
+
+
+</script><script type="text/javascript" src="../../include/scripts/general_script.js"></script><script type="text/javascript" src="../../include/scripts/opsimple_script.js"></script><script type="text/javascript" src="../../include/scripts/compgeneral.js"></script></head>
+
+
+
+
+
+<body bgcolor="#EEEEEE" topmargin="0" onload="javaScript:showBtn(); showMsg();" marginheight="0">
+<form name="frmOrdenListado" method="get">
+	<input type="hidden" name="hid_pagina" value="1">
+	<input type="hidden" name="hid_busqueda" value="0">	
+
+  <table width="100%" border="0" cellpadding="0" cellspacing="0">
+    <tbody><tr> 
+      <td width="85%">
+	  	<table width="98%" border="0" align="center" cellpadding="0" cellspacing="0">
+          <tbody><tr> 
+            <td> <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+                <tbody><tr> 
+                  <td align="right" class="paginado">&nbsp;</td>
+                  <td width="85" align="right" class="paginado"> 
+                    
+                    &nbsp; </td>
+                  <td width="85" align="center" class="paginado"> 
+                    
+                    <select name="cmb_paginacion" class="paginado" onchange="javascript:ir_pagina(document.frmOrdenListado,'N', '0','../../servlet/com.osinerg.scop.servlets.OrdenPedidoListarServlet')">
+			
+                      <option value="1" selected="">00001 
+                      - 00005 de 28</option>
+                      
+                      <option value="2">00006 
+                      - 00010 de 28</option>
+                      
+                      <option value="3">00011 
+                      - 00015 de 28</option>
+                      
+                      <option value="4">00016 
+                      - 00020 de 28</option>
+                      
+                      <option value="5">00021 
+                      - 00025 de 28</option>
+                      
+                      <option value="6">00026 
+                      - 00030 de 28</option>
+                      
+                    </select> 
+                    
+                  </td>
+                  <td width="85" align="left" class="paginado">&nbsp; 
+                    
+                    <a href="javascript:ir_pagina(document.frmOrdenListado,'S', '2','../../servlet/com.osinerg.scop.servlets.OrdenPedidoListarServlet')">Siguientes 
+                    5&gt;</a> 
+                    
+                  </td>
+                </tr>
+              </tbody></table>
+              <table width="100%" border="0" cellpadding="2" cellspacing="2" bordercolor="#FFFFFF">
+                <tbody><tr bordercolor="#FFFFFF" bgcolor="#CCCCCC" class="cabeceratabla"> 
+                  <td width="16%" height="20">Codigo Autorizacion</td>
+                  <td width="43%">Empresa Mayorista</td>
+                  <td width="5%" align="center">Canal</td>
+                  <td width="21%" align="center">Fecha de Pedido</td>
+                  <td width="11%" align="center">Estado</td>
+                  <td width="4%" align="center">Ver</td>
+				  
+                  <td width="4%" align="center">Mov</td>
+				  
+                  <td width="4%" align="center">Anular</td>
+                </tr>
+                
+                <tr bordercolor="#FFFFFF" bgcolor="CCCCCC" class="campos"> 
+                  <td align="center">12682402220</td>
+                  <td> <p>XACT PERU S.A.C.</p></td>
+                  <td align="center">I</td>
+                  <td align="center">07/04/2026 11:06:19</td>
+                  <td align="center">SOLICITADA</td>
+                  <td align="center"> <a href="javascript:ver_detalle('0')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a> 
+                  </td>
+				  
+                  <td align="center"><a href="javascript:ver_movimiento('12682402220')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a>
+				  </td>
+				  
+                  <td align="center"> 
+                    
+                    <a href="javascript:anular_orden('0')"> <img src="../../images/otros/rechazar.gif" width="11" height="11" border="0"> 
+                    </a> 
+                    
+                  </td>
+                </tr>
+                
+                <tr bordercolor="#FFFFFF" bgcolor="CCCCCC" class="campos"> 
+                  <td align="center">12682412805</td>
+                  <td> <p>XACT PERU S.A.C.</p></td>
+                  <td align="center">I</td>
+                  <td align="center">07/04/2026 11:03:39</td>
+                  <td align="center">ANULADA</td>
+                  <td align="center"> <a href="javascript:ver_detalle('1')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a> 
+                  </td>
+				  
+                  <td align="center"><a href="javascript:ver_movimiento('12682412805')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a>
+				  </td>
+				  
+                  <td align="center"> 
+                    
+                  </td>
+                </tr>
+                
+                <tr bordercolor="#FFFFFF" bgcolor="CCCCCC" class="campos"> 
+                  <td align="center">12682207191</td>
+                  <td> <p>CORPORACIÓN PRIMAX S.A.</p></td>
+                  <td align="center">I</td>
+                  <td align="center">07/04/2026 08:50:36</td>
+                  <td align="center">DESPACHADA</td>
+                  <td align="center"> <a href="javascript:ver_detalle('2')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a> 
+                  </td>
+				  
+                  <td align="center"><a href="javascript:ver_movimiento('12682207191')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a>
+				  </td>
+				  
+                  <td align="center"> 
+                    
+                  </td>
+                </tr>
+                
+                <tr bordercolor="#FFFFFF" bgcolor="CCCCCC" class="campos"> 
+                  <td align="center">12682257478</td>
+                  <td> <p>CORPORACIÓN PRIMAX S.A.</p></td>
+                  <td align="center">I</td>
+                  <td align="center">07/04/2026 08:48:55</td>
+                  <td align="center">DESPACHADA</td>
+                  <td align="center"> <a href="javascript:ver_detalle('3')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a> 
+                  </td>
+				  
+                  <td align="center"><a href="javascript:ver_movimiento('12682257478')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a>
+				  </td>
+				  
+                  <td align="center"> 
+                    
+                  </td>
+                </tr>
+                
+                <tr bordercolor="#FFFFFF" bgcolor="CCCCCC" class="campos"> 
+                  <td align="center">12682217662</td>
+                  <td> <p>CORPORACIÓN PRIMAX S.A.</p></td>
+                  <td align="center">I</td>
+                  <td align="center">07/04/2026 08:46:23</td>
+                  <td align="center">DESPACHADA</td>
+                  <td align="center"> <a href="javascript:ver_detalle('4')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a> 
+                  </td>
+				  
+                  <td align="center"><a href="javascript:ver_movimiento('12682217662')"><img src="../../images/otros/lupita.gif" width="10" height="10" border="0"></a>
+				  </td>
+				  
+                  <td align="center"> 
+                    
+                  </td>
+                </tr>
+                
+              </tbody></table>
+            </td>
+          </tr>
+        </tbody></table></td>
+    </tr>
+  </tbody></table>
+  
+	<table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+	 <tbody><tr> 
+	  <td height="30" align="center">
+		  <a href="javascript:parent.window.close()"><img src="../../images/botones/boton_cerrar.gif" width="112" height="20" border="0"></a>
+
+	  </td>
+   </tr>
+ </tbody></table>  
+</form>
+
+
+
+</body></html>

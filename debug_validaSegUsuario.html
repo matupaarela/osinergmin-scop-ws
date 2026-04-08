@@ -1,0 +1,1939 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>.:: PVO ::.</title>
+
+<link rel="stylesheet" href="/seguridad/Content/css/style.css" type="text/css">
+<link rel="stylesheet" href="/seguridad/Content/bootstrap/css/bootstrap.css">
+<link href="/seguridad/Scripts/bootstrap-jquery-ui/css/custom-theme/jquery-ui-1.10.0.custom.css" rel="stylesheet" type="text/css">
+<script type="text/javascript" src="/seguridad/Scripts/modernizr/modernizr.custom.js"></script>
+<!--[if lt IE 9]>		
+		<script src="/seguridad/Scripts/app/respond.min.js"></script>
+<![endif]-->
+
+<script type="text/javascript" src="/seguridad/javascript/third-party/jquery.js"></script>
+<script type="text/javascript" src="/seguridad/javascript/third-party/jquery-ui.js"></script>
+<script type="text/javascript" src="/seguridad/javascript/third-party/general.js"></script>
+<script type="text/javascript" src="/seguridad/javascript/seguridad/utilSeguridad.js"></script>
+<script type="text/javascript" src="/seguridad/javascript/include/compgeneral.js"></script>
+
+
+
+<!--?xml version="1.0" encoding="ISO-8859-1" ?-->
+<!-- Enlaces relativos a hojas de estilo desde un nivel 2 -->
+
+<link rel="stylesheet" type="text/css" href="/seguridad/stylesheets/login/principal.css" media="screen">
+<link rel="stylesheet" type="text/css" href="/seguridad/stylesheets/general/estilo_menu_principal_seguridad.css" media="screen">
+<link rel="stylesheet" type="text/css" href="/seguridad/stylesheets/general/plantilla_seguridad.css" media="screen">
+<link rel="stylesheet" type="text/css" href="/seguridad/stylesheets/menu/menuAplicaciones.css" media="screen">
+
+
+<script type="text/javascript">
+
+var sesion = 0; 
+
+	document.onkeydown = function(){
+	    if(window.event && window.event.keyCode == 116){ 
+	     window.event.keyCode = 505;  
+	    } 
+	    if(window.event && window.event.keyCode == 505){  
+	     return false;     
+	    }  
+	};
+
+function validaSesion(){
+	$.get(baseURL + "homeController/validaSesion", function(data){
+		if(data.resultado == 1){
+			sesion = data.resultado;
+			parent.document.location.href ="/sesionExpiro.jsp";
+		}
+	}).fail(function(){});
+} 
+
+  $( document ).ready( function() {
+
+	  $("body").on("click", function(e){
+		  $.get(baseURL + "homeController/validaSesion", function(data){
+			  if(data.resultado == 1){
+				  parent.document.location.href ="/sesionExpiro.jsp";
+			  }
+		  }).fail(function(){});
+  	  });
+
+	  
+//	  $("#idBody").on("click", function(e){
+//		  var lista = document.getElementsByTagName("ul")[0];
+//		  lista.className = "";
+//	  }); 
+//	  $("#idUl").on("mouseover", function(e){
+//		  var lista = document.getElementsByTagName("ul")[0];
+//		  lista.className = "listaVisible";
+//	  });
+//	  
+//	  
+// 	  
+// 	  	$('#contOpciones').load('/homeController/opciones');
+// 	  
+//	  $('#contManual').load('/homeController/manuales');
+//	  $('#contenedorAlertas').load('/homeController/alertas');
+	 	  
+	  var flgMensaje = document.getElementById("hdnMensaje").value;
+	  if(flgMensaje == "SI"){
+  	  	mostrarListaMensaje();
+      }
+     
+     loadImgLocador();
+   	
+   	//$(".ver-todo").click(function() { 
+		//verTodo();
+	//});
+   	
+   	$("#mostrarModalCorreo").click(function() { 
+		initModalCorreo();
+	});
+	
+   	$("#btnEnviarCorreo").click(function() {
+		registrarCuentaCorreo();
+	}); 
+		
+	$("#mostrarModalFoto").click(function() {	
+	    initModalFoto();   	  
+	});	
+			    		 						    		 		
+	$("#btnSubirFoto").click(function() {	 
+		registrarFoto();			
+	});	
+															
+	$("#btnCerrarSesion").click(function() {	
+		cerrarSesion();		
+	});
+	
+	$("#dropCorreo").click(function() { 
+		initModalEnviarMail();
+	});
+	
+	$("#btnCancelarMail,#ldlMail").click(function() {	
+		cancelarModalEnviarMail();		
+	});
+	
+	$("#btnEnviarMail").click(function() {	
+		enviarMail();		
+	});
+	
+	$("#mostrarMensajesAlerta").click(function() { 
+		mostrarListaMensaje();
+	});
+	
+	$('#btnAceptar').click(function(){
+		if(camposVacios()=='0'){			
+			mensaje('error','No se aceptan campos vacios');
+			$('#txtPassword').focus();
+			return;
+		}
+		if(validaPassword()=='0'){
+			mensaje('error','Los passwords no coinciden');
+		 	$('#txtConfirmaPassword').focus();
+		 	return;
+	 	 }else{
+	 		$.get(baseURL + "homeController/validaSesion", function(data){
+				if(data.resultado == 1){
+					parent.document.location.href ="/sesionExpiro.jsp";
+				} else {								
+					$.post(baseURL + "AtachToken/atachTokenToURL",
+							{
+								href : "usuarioScop/editarPassword"
+							},
+							function(data) {
+								if(data.resultado == 1){
+									mensaje('error','No se pudo agregar el token a la URL');
+								}
+								else{
+									$.post(baseURL + data.href,
+											{
+												password : $("#txtPassword").val(),
+												login : $("#txtLogin").val(),
+												codigo : $("#txtCodigo").val()
+											},
+											function(data) {
+												if (data.resultado == 0) {
+													mensaje('info','Se actualiz\u00f3 el password correctamente.');
+													$("#txtPassword").val('');
+													$("#txtConfirmaPassword").val('');
+												} else if (data.resultado == 1){
+													mensaje('error', 'No se pudo guardar: '+data.mensaje);
+												} else {
+													mensaje('error','Esta acci\u00f3n es insegura - Falsificaci\u00f3n de Petici\u00f3n en Sitios Cruzados');
+												}
+											});
+								};
+							});
+				}
+			}).fail(function(){});	
+		 	// $('#formCambioPassword').submit();
+		 	// $('#txtPassword').focus();			
+	 	 }				
+	 });
+						  	
+  });
+  
+  
+//  function autofitIframe(id){
+//
+//			if (!window.opera && document.all && document.getElementById){
+//				id.style.height=id.contentWindow.document.body.scrollHeight+"px";
+//			} else if(document.getElementById) {
+//				id.style.height=id.contentDocument.body.scrollHeight+"px";
+//			}
+//	}
+function mostrarListaMensaje(){
+	
+	$.ajax({				
+	url: baseURL + "autenticacion/getMensajes",
+	type: "get",			
+	success: function(response){
+			deleteRowsTable("tableAlertas");
+			if(response.length > 1) {
+				$('#alertas').modal('show'); 
+				for(var i=0;i<response.length;i++ ){
+					var data = response[i];
+					var fila = "<tr><th scope='row'>"+(i+1)+"</th><td>"+(data.titulo)+"</td><td>"+(data.nombreArchivo)+"</td><td><a href='#' onclick='mostrarMensaje("+i+")'>Ver</a></td></tr>";
+		            $("#tableAlertas tbody").append(fila);
+				}	
+			} else if(response.length == 1) {
+				mostrarMensaje(0);
+			} else {
+				mensaje('info','No existen mensajes a mostrar.');
+			}
+		
+			
+	},
+	error:  function(){
+			}
+	});	
+}
+
+function mostrarMensaje(indice){
+		
+	var strURL = baseURL + "mensajes/mostrar?indice="+indice+"";
+	var posicion_x; 
+	var posicion_y;
+	var ancho;
+	var alto;
+	ancho = 600;
+	alto =  350;
+	posicion_x=(screen.width/2)-(ancho/2); 
+	posicion_y=(screen.height/2)-(alto/2); 
+	window.open(strURL,indice,'width='+ancho+',height='+alto+',menubar=0,location=no,toolbar=0,directories=0,scrollbars=1,resizable=1,left='+posicion_x+',top='+posicion_y+'').moveTo(screen.width/2-ancho+indice*20,screen.height/2-alto+indice*20);
+
+}
+
+//function mostrarOpciones(){
+//		
+//	var lista = document.getElementsByTagName("ul")[0];
+//	var claseLista = lista.className;
+//			
+//	if(claseLista == ""){
+//		lista.className = "listaVisible";
+//	}
+//	else{
+//		lista.className = "";
+//	}
+//		
+//}
+//
+//function cerrarOpciones(){
+//	var lista = document.getElementsByTagName("ul")[0];
+//	lista.className = "";
+//}
+
+
+		      	function validaPassword(){
+		      	 	 var password = $('#txtPassword').val();
+		      	 	 var cpassword = $('#txtConfirmaPassword').val();
+		      	 	 return password!=cpassword ? '0':'1';		      	 	
+		      	  }
+		      	  
+		      	function camposVacios(){
+		      	 	 var password = $('#txtPassword').val();
+		      	 	 var cpassword = $('#txtConfirmaPassword').val();
+		      	 	 return password==''|| cpassword=='' ? '0':'1';		      	 	 
+		      	  }
+		      	
+		      	function deleteRowsTable(idTable){	
+		      		var tds=$("#"+idTable+" tbody tr").length;
+		      		for(var i = 0; i < tds; i++){
+		      			$("#"+idTable+" tbody tr:last").remove();
+		      		}
+		      	}
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-mousewheel/3.1.12/jquery.mousewheel.min.js"></script></head>
+
+<body class="bar-white modal-open" style="">
+	 <div class="loading" style="display:none;">
+		<span class="image"></span>
+	 </div>
+     <input type="hidden" id="baseURL" value="/seguridad/">
+     <input type="hidden" id="baseURL2" value="/seguridad/">
+     <input type="hidden" id="hCodigo" value="98649">
+     <input type="hidden" name="hCorreo" id="hCorreo" value="">
+     
+      	
+      	<input type="hidden" id="hCaduco" name="hCaduco" value="1">
+            
+      
+      	
+      	<input type="hidden" id="hExpiro" name="hExpiro" value="1">
+      
+      <input id="hdnMensaje" type="hidden" value="SI">
+	<!--<pull-main-content>-->
+	<div class="pull-main-content">
+		<!-- Header -->
+		<header class="header-app">
+			<div class="logotipo-app">
+				<a href="#" class="logo"></a>
+			</div>
+			<div class="name-app"><span>Plataforma</span> Virtual de Osinergmin</div>
+			<div class="right-section">
+				<a href="#" class="nav-item operativa nav_ajx">
+					<span>Operativa</span>
+				</a>
+				<a href="#" class="nav-item gerencia nav_ajx">
+					<span>Gerencia</span>
+				</a>
+				<div class="pull-left user-name-dropdown btn-group">
+					<a href="#" id="dropUser" class="user-name" data-toggle="dropdown">
+						<span class="radio-user">
+							<i class="user"><img id="imgUsuario" src="/seguridad/Content/images/system/foto-default.jpg"></i>
+							<span class="name-u">A &amp; F SAYANY S.A.C.</span>
+						</span>
+					</a>
+										
+					<div class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropUser">
+			        	<ul class="item-drop">			        		
+			        		<li><a href="#" id="mostrarModalFoto" data-toggle="modal" data-target="#editarFoto">Editar foto</a></li>
+			        		<li><a href="#" id="mostrarModalCorreo" data-toggle="modal" data-target="#registrarCorreo">Registrar correo</a></li>
+
+			        			<li><a href="#" id="mostrarCambiarContraseña" data-toggle="modal" data-target="#cambiarContrasena">Cambie su contraseña</a></li>
+
+			        		<li><a href="#" id="mostrarMensajesAlerta" data-toggle="modal" data-target="#verMensajes">Ver mensajes</a></li>
+<!-- 			        		<li id="li1"><div id="contOpciones"></div></li>			        		 -->
+			        	</ul>
+			        </div>
+				</div>							
+                <a href="#" class="sesion" data-toggle="modal" data-target="#cerrarSesion">
+					<span>Cerrar Sesión</span>
+				</a>
+			</div>
+		</header>
+		<!-- Cierra Header -->
+		<!-- OSINE_SFS-1062 - Inicio -->
+		<input type="hidden" id="siguoIdUnidadSeleccionada" value="-1">
+		<!-- OSINE_SFS-1062 - Fin -->
+		<!-- OSINE_SFS-1063 - Inicio -->
+		<!-- hiddens supervision dsr/dshl -->
+		<!-- hiddens comunes -->
+		<input type="hidden" id="supervisionIdSupervisionSeleccionada" value="-1">
+		<input type="hidden" id="supervisionCodResSupervision" value="-1">
+		<input type="hidden" id="supDetNroExpediente" value="-1">
+		<input type="hidden" id="supDetNroOrdenServicio" value="-1">
+		<input type="hidden" id="supDetRho" value="-1">
+		<input type="hidden" id="supDetCodActividad" value="-1">
+		<input type="hidden" id="supDetNomActividad" value="-1">
+		<input type="hidden" id="supDetTipoSupervision" value="-1">
+		<input type="hidden" id="supDetResultado" value="-1">
+		<!-- hiddens dshl -->
+		<input type="hidden" id="supDetCodOsinergmin" value="-1">
+		<input type="hidden" id="supDetFechaIncioSup" value="-1">
+		<input type="hidden" id="supDetFechaFinSup" value="-1">				
+		<!-- hidden dse -->
+		<input type="hidden" id="idSupervisionSeleccionada" value="-1">
+
+
+		<input type="hidden" id="idSupervisionSeleccionada" value="-1">
+		<!-- OSINE_SFS-1063 - Fin -->
+		<!-- Cuerpo APP -->		
+		<div id="seleccion" class="view-wrap">		
+			<!-- Ajax Load -->
+
+			
+
+
+
+
+
+
+
+
+<div class="content-colum-wrap">
+	<div class="box-opacity" data-toggle="offcanvascel"></div>	 
+	<div class="content-colum">
+		<div class="colum-bandeja colum01" style="height: 875px;">
+			<div class="title-colum">
+				<div class="title-buzon pull-left">					
+					<span>Aplicaciones</span>
+				</div>
+				<a href="#" class="btn-remove-panel" data-toggle="offcanvascel"></a>
+				<ul id="tab-pvo">
+					<li id="current"><a href="#tab1" class="tab-item tb-01"><span></span></a></li>
+					<li id=""><a href="#tab2" class="tab-item tb-02"><span></span></a></li>
+					<li id=""><a href="#tab3" class="tab-item tb-03"><span></span></a></li>
+					<li id=""><a href="#tab4" class="tab-item tb-04"><span></span></a></li>
+				</ul>
+			</div>
+			
+			<input id="tabToEnabled" type="hidden" value="1">			
+			<div class="inbox-folder carpeta-correo">			    			  						  			
+						<div id="content-pvo">						  												   
+							<div id="tab1" class="tab-hide" style="display: block;">
+								<span class="title-tab">Hidrocarburos</span>
+								<!-- collapsed -->								
+								<div class="scroll-tab mCustomScrollbar _mCS_2 mCS_no_scrollbar" style="height: 767px; overflow: visible;"><div id="mCSB_2" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0"><div id="mCSB_2_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">								    
+									<ul class="nav-wrap">
+									    
+				                          
+				                            								
+								               										               		
+									               		
+									               			
+									               										               									               					                    						                         
+												     <li class="nav-01">
+												         
+											                
+											                 
+														         <span class="list-collapse">
+																    SCOP <i class="ico-collapse"></i>
+															     </span>
+															      <ul class="nav-collapse">													       
+															        													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Orden de Pedido 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																		     <li class="nav-03">
+																		      <a class="" href="#"> 
+																		         Orden Simple 
+																		      </a>
+																			  <ul class="nav-collapse-sub-2">
+																				
+																				  <li class="nav-04">																					
+																					 <a class="" href="#" onclick="javascript:muestraPagina('32','NO','NO');">
+																					  Nueva Orden Simple
+																					 </a>																					
+																				  </li>
+																				
+																				  <li class="nav-04">																					
+																					 <a class="" href="#" onclick="javascript:muestraPagina('33','NO','NO');">
+																					  Listado de Ordenes de Pedido
+																					 </a>																					
+																				  </li>
+																				
+																			  </ul>
+																		     </li>
+																 	        
+																	        
+																	        
+																		     <li class="nav-03">
+																		      <a class="" href="#"> 
+																		         Orden Multiple 
+																		      </a>
+																			  <ul class="nav-collapse-sub-2">
+																				
+																				  <li class="nav-04">																					
+																					 <a class="" href="#" onclick="javascript:muestraPagina('35','NO','NO');">
+																					  Nueva Orden Multiple
+																					 </a>																					
+																				  </li>
+																				
+																				  <li class="nav-04">																					
+																					 <a class="" href="#" onclick="javascript:muestraPagina('36','NO','NO');">
+																					  Listado de Ordenes de Pedido
+																					 </a>																					
+																				  </li>
+																				
+																			  </ul>
+																		     </li>
+																 	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Consultas 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('10','NO','NO');">
+																			     Ordenes de Pedido (desde Oct.2006)
+																			   </a>															
+																		     </li>
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('17','NO','NO');">
+																			     Placas de Transporte
+																			   </a>															
+																		     </li>
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('260','NO','NO');">
+																			     Precio de Venta de Mayoristas
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Reportes 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('19','NO','NO');">
+																			     Ordenes de Pedido (desde Oct.2006).
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      																																																										
+														        </ul>	
+														      				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               										               		
+									               										               									               					                    						                         
+												     <li class="nav-01">
+												         
+											                
+											                 
+														         <span class="list-collapse">
+																    PRICE <i class="ico-collapse"></i>
+															     </span>
+															      <ul class="nav-collapse">													       
+															        													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Mantenimientos 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('443','NO','NO');">
+																			     Actualización de Información Comercial
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Registro de Información 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('543','NO','NO');">
+																			     Registrar Precios
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      																																																										
+														        </ul>	
+														      				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               										               		
+									               										               									               					                    						                         
+												     <li class="nav-01">
+												         
+											                
+											                 
+														         <span class="list-collapse">
+																    PDJ <i class="ico-collapse"></i>
+															     </span>
+															      <ul class="nav-collapse">													       
+															        													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Registro de Información 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('212','NO','NO');">
+																			     Llenado del cuestionario
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Consulta 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('213','NO','NO');">
+																			     Consulta de cuestionarios
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Reportes 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('214','NO','NO');">
+																			     Reporte de Cuestionario de Preguntas
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Material de Ayuda 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('479','NO','NO');">
+																			     Material de Apoyo
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      																																																										
+														        </ul>	
+														      				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               										               		
+									               										               									               					                    						                         
+												     <li class="nav-01">
+												         
+											                	
+											                   <span class="list-collapse" onclick="javascript:abrirAplicacion('31','NO','NO');">										      															      				   
+											      				     Sistema de Gestión de Unidad Operativa <i class="ico-collapse"></i> 											      				  	
+											      				</span>  										      				  											      				 
+											                 
+											                  				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               										               		
+									               										               									               					                    						                         
+												     <li class="nav-01">
+												         
+											                
+											                 
+														         <span class="list-collapse">
+																    Polizas de Seguro <i class="ico-collapse"></i>
+															     </span>
+															      <ul class="nav-collapse">													       
+															        													            
+															          <li class="nav-02">
+															              <a class="" href="#">
+															               Gestión 
+															              </a>													           													           
+															              <ul class="nav-collapse-sub">
+																	        
+																		     <li class="nav-04">															
+																			   <a class="" href="#" onclick="javascript:muestraPagina('537','NO','NO');">
+																			     Gestionar Pólizas
+																			   </a>															
+																		     </li>
+																	        																							
+																	        
+																	        
+																	        
+																	      </ul>																														
+															          </li>
+															      																																																										
+														        </ul>	
+														      				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             										     										 
+				                                        
+			                            					              						                 						              						              
+									</ul>
+								</div></div><div id="mCSB_2_scrollbar_vertical" class="mCSB_scrollTools mCSB_2_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_2_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; height: 0px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></div>
+								<!-- cierra collapsed -->								
+							</div>
+							<div id="tab2" class="tab-hide" style="display: none;">
+								<span class="title-tab">Electricidad</span>
+								<!-- collapsed -->
+								<div class="scroll-tab mCustomScrollbar _mCS_3 mCS_no_scrollbar" style="height: 767px; overflow: visible;"><div id="mCSB_3" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0"><div id="mCSB_3_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">
+									<ul class="nav-wrap">
+										
+				                          
+				                            								
+								               
+								             								
+								               
+								             								
+								               
+								             								
+								               
+								               						                    						                         
+												     <li class="nav-01">
+												         
+											                	
+											                   <span class="list-collapse" onclick="javascript:abrirAplicacion('31','NO','NO');">										      															      				   
+											      				     Sistema de Gestión de Unidad Operativa <i class="ico-collapse"></i> 											      				  	
+											      				</span>  										      				  											      				 
+											                 
+											                  				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               
+								             										     										 
+				                                        
+			                            	
+									</ul>
+								</div></div><div id="mCSB_3_scrollbar_vertical" class="mCSB_scrollTools mCSB_3_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_3_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></div>
+								<!-- cierra collapsed -->
+							</div>
+							<div id="tab3" class="tab-hide" style="display: none;">
+								<span class="title-tab">Gas natural</span>
+								<!-- collapsed -->
+								<div class="scroll-tab mCustomScrollbar _mCS_4 mCS_no_scrollbar" style="height: 767px; overflow: visible;"><div id="mCSB_4" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0"><div id="mCSB_4_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">
+									<ul class="nav-wrap">
+										
+				                          
+				                            								
+								               
+								             								
+								               
+								             								
+								               
+								             								
+								               
+								               					                    						                         
+												     <li class="nav-01">
+												         
+											                	
+											                   <span class="list-collapse" onclick="javascript:abrirAplicacion('31','NO','NO');">										      															      				   
+											      				     Sistema de Gestión de Unidad Operativa <i class="ico-collapse"></i> 											      				  	
+											      				</span>  										      				  											      				 
+											                 
+											                  				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               
+								             										     										 
+				                                        
+			                            											
+									</ul>
+								</div></div><div id="mCSB_4_scrollbar_vertical" class="mCSB_scrollTools mCSB_4_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_4_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></div>
+								<!-- cierra collapsed -->
+							</div>
+							<div id="tab4" class="tab-hide" style="display: none;">
+								<span class="title-tab">Minería</span>
+								<!-- collapsed -->
+								<div class="scroll-tab mCustomScrollbar _mCS_5 mCS_no_scrollbar" style="height: 767px; overflow: visible;"><div id="mCSB_5" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0"><div id="mCSB_5_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">
+									<ul class="nav-wrap">
+										
+				                          
+				                            								
+								               
+								             								
+								               
+								             								
+								               
+								             								
+								               
+								               							                    						                         
+												     <li class="nav-01">
+												         
+											                	
+											                   <span class="list-collapse" onclick="javascript:abrirAplicacion('31','NO','NO');">										      															      				   
+											      				     Sistema de Gestión de Unidad Operativa <i class="ico-collapse"></i> 											      				  	
+											      				</span>  										      				  											      				 
+											                 
+											                  				                 
+										                 														  												  												  												  										     										       																																									
+												     </li>
+										    	
+								             								
+								               
+								             										     										 
+				                                        
+			                            											
+									</ul>
+								</div></div><div id="mCSB_5_scrollbar_vertical" class="mCSB_scrollTools mCSB_5_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_5_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></div>
+								<!-- cierra collapsed -->
+							</div>						 						  						  						  
+						</div>										     								
+			</div>			
+		</div>
+	</div>					
+	<div class="colum-bandeja colum03" style="height: 875px;">
+		<div class="title-colum">			
+			<a href="#" class="btn-aside-panel" data-toggle="offcanvascel"></a>			
+			<div class="title-cuerpo">
+				Bandeja
+			</div>
+			<div class="item-right">
+				<div class="bx-item correo-dropdown btn-group">
+					<a href="#" id="dropCorreo" class="item correo"><i></i></a>
+
+					<div class="dropdown-menu dropdown-menu-right correo-hide" id="divEnviarCorreo">
+						<span class="title-drop" id="ldlMail">Enviar Correo</span>
+			        	<div class="form-correo">
+			        		<div class="row">
+					        	<div class="col-lg-12">
+					        		<div class="form-group">
+					        			<input type="text" id="txtDe" name="txtDe" class="form-control" placeholder="De">        		
+					        		</div>
+					        	</div>        	
+					        </div>
+					        <div class="row">
+					        	<div class="col-lg-12">
+					        		<div class="form-group">
+					        			<input type="text" id="txtAsunto" name="txtAsunto" class="form-control" placeholder="Asunto">        		
+					        		</div>
+					        	</div>        	
+					        </div>
+					        <div class="row">
+					        	<div class="col-lg-12">
+					        		<div class="form-group">  
+					        			<textarea class="form-control" id="txtCuerpo" name="txtCuerpo" rows="5"></textarea>		
+					        		</div>
+					        	</div>        	
+					        </div>
+					        <div class="row">  
+					        	<div class="col-lg-12">
+					        		<div class="form-group text-right"> 
+						      			<button type="button" id="btnCancelarMail" name="btnCancelarMail" class="btn btn-default remove-drop-correo">Cancelar</button>
+						      			<button type="button" id="btnEnviarMail" name="btnEnviarMail" class="btn btn-primary remove-drop-correo">Enviar</button>
+						      		</div>
+						  		</div>
+						     </div>
+			        	</div>
+			        </div>
+				</div>
+				<div class="bx-item notificaciones-dropdown btn-group">
+						<a href="#" id="dropNotificaciones" class="item notificaciones " data-toggle="dropdown"><i></i></a>
+						<div class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropNotificaciones">
+				        	<span class="title-drop">Notificaciones</span>
+				        	<ul class="item-drop scroll-noti mCustomScrollbar _mCS_7 mCS_no_scrollbar" style="position: relative; overflow: visible;"><div id="mCSB_7" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0" style="max-height: 328px;"><div id="mCSB_7_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">
+				        	    
+		                                      
+		                            			        				        		
+				        	</div></div><div id="mCSB_7_scrollbar_vertical" class="mCSB_scrollTools mCSB_7_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_7_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></ul>
+				        	<a href="#" class="ver-todo" data-toggle="modal" data-target="#verTodos">Ver todos</a>
+				        </div>
+					</div>
+					<div class="bx-item calendario-dropdown btn-group" style="display: none;">
+					<a href="#" id="dropCalendario" class="item calendario" data-toggle="dropdown"><i></i></a>
+					<div class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropCalendario">
+						<span class="title-drop">Calendario</span>
+			        	<ul class="item-drop scroll-calendar mCustomScrollbar _mCS_6 mCS_no_scrollbar" style="position: relative; overflow: visible;"><div id="mCSB_6" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0" style="max-height: 328px;"><div id="mCSB_6_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">
+			        		<li>
+			        			<a href="#" class="list-calendar">
+			        				<span class="box-calendar">
+			        					<span class="date-calendar">
+			        						Se ha registrado una denuncia relacionada.
+			        					</span>
+			        					<span class="creado-calendar">
+			        						Creado por: UPS - GFHL
+			        					</span>
+			        					<span class="date-foot">
+			        						<span class="fecha">21/04/2016</span>
+			        						<span class="hora">11:20 am</span>
+			        					</span>
+			        				</span>
+			        			</a>
+			        		</li>
+			        		<li>
+			        			<a href="#" class="list-calendar">
+			        				<span class="box-calendar">
+			        					<span class="date-calendar">
+			        						Se ha registrado una denuncia relacionada.
+			        					</span>
+			        					<span class="creado-calendar">
+			        						Creado por: UPS - GFHL
+			        					</span>
+			        					<span class="date-foot">
+			        						<span class="fecha">21/04/2016</span>
+			        						<span class="hora">11:20 am</span>
+			        					</span>
+			        				</span>
+			        			</a>
+			        		</li>
+			        		<li>
+			        			<a href="#" class="list-calendar">
+			        				<span class="box-calendar">
+			        					<span class="date-calendar">
+			        						Se ha registrado una denuncia relacionada.
+			        					</span>
+			        					<span class="creado-calendar">
+			        						Creado por: UPS - GFHL
+			        					</span>
+			        					<span class="date-foot">
+			        						<span class="fecha">21/04/2016</span>
+			        						<span class="hora">11:20 am</span>
+			        					</span>
+			        				</span>
+			        			</a>
+			        		</li>
+			        		<li>
+			        			<a href="#" class="list-calendar">
+			        				<span class="box-calendar">
+			        					<span class="date-calendar">
+			        						Se ha registrado una denuncia relacionada.
+			        					</span>
+			        					<span class="creado-calendar">
+			        						Creado por: UPS - GFHL
+			        					</span>
+			        					<span class="date-foot">
+			        						<span class="fecha">21/04/2016</span>
+			        						<span class="hora">11:20 am</span>
+			        					</span>
+			        				</span>
+			        			</a>
+			        		</li>
+			        		<li>
+			        			<a href="#" class="list-calendar">
+			        				<span class="box-calendar">
+			        					<span class="date-calendar">
+			        						Se ha registrado una denuncia relacionada.
+			        					</span>
+			        					<span class="creado-calendar">
+			        						Creado por: UPS - GFHL
+			        					</span>
+			        					<span class="date-foot">
+			        						<span class="fecha">21/04/2016</span>
+			        						<span class="hora">11:20 am</span>
+			        					</span>
+			        				</span>
+			        			</a>
+			        		</li>
+			        		<li>
+			        			<a href="#" class="list-calendar">
+			        				<span class="box-calendar">
+			        					<span class="date-calendar">
+			        						Se ha registrado una denuncia relacionada.
+			        					</span>
+			        					<span class="creado-calendar">
+			        						Creado por: UPS - GFHL
+			        					</span>
+			        					<span class="date-foot">
+			        						<span class="fecha">21/04/2016</span>
+			        						<span class="hora">11:20 am</span>
+			        					</span>
+			        				</span>
+			        			</a>
+			        		</li>
+			        	</div></div><div id="mCSB_6_scrollbar_vertical" class="mCSB_scrollTools mCSB_6_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_6_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></ul>
+			        	<a href="#" class="ver-todo">Ver todos</a>
+			        </div>
+				</div>
+			</div>
+		</div>
+		<div class="colum-cuerpo inbox mCustomScrollbar _mCS_1 mCS_no_scrollbar" style="height: 815px; overflow: visible;"><div id="mCSB_1" class="mCustomScrollBox mCS-dark-3 mCSB_vertical mCSB_outside" tabindex="0"><div id="mCSB_1_container" class="mCSB_container mCS_y_hidden mCS_no_scrollbar_y" style="position:relative; top:0; left:0;" dir="ltr">
+			
+			<div class="box-wrap" style="display: none;">
+				<div class="row spacing">
+					
+					
+					
+					
+					<!-- OSINE_SFS-1063 - Inicio -->
+
+<!-- marca inicio -->
+					<div class="col-xs-4" id="componente_nps">
+						<!-- Cambios supervisiones -->
+						<div class="row">
+							<div class="col-xs-12 supervisiones-box">
+
+								<!-- INICIO 0 Sin supervisiones -->         
+<!-- 								<div class="box-date sin-supervisiones-box" style="display:block;"> -->
+<!-- 									<div class="title-box"> -->
+<!-- 										Supervisiones no result -->
+<!-- 									</div> -->
+<!-- 									<div class="filter-search"> -->
+<!-- 										<div class="bx-item-filter filter-dropdown btn-group"> -->
+<!-- 											<a href="#" id="dropFilter" class="filter" data-toggle="dropdown"></a> -->
+<!-- 											<div class="dropdown-menu dropdown-menu-left" role="menu" aria-labelledby="dropFilter"> -->
+<!-- 												<ul class="item-drop"> -->
+<!-- 													<li class="title-drop-list"> -->
+<!-- 														Filtrar -->
+<!-- 													</li> -->
+<!-- 													<li><a href="#">Todo</a></li> -->
+<!-- 													<li><a href="#" class="active-search">Planta</a></li> -->
+<!-- 													<li><a href="#">Hidrocarburos</a></li> -->
+<!-- 													<li><a href="#">Refineria</a></li> -->
+<!-- 												</ul> -->
+<!-- 											</div> -->
+<!-- 										</div> -->
+<!-- 										<div class="box-input-filter"> -->
+<!-- 											<input type="text" placeholder="Bï¿½squeda por Todo" class="input-filter"> -->
+<!-- 											<input type="button" value="" class="search-filter"> -->
+<!-- 										</div>                 -->
+<!-- 									</div> -->
+
+<!-- 									<div class="box-content"> -->
+<!-- 										<ul class="box-listado"> -->
+<!-- 											<li> -->
+<!-- 												Aun no se ha registrado supervisiones con visita operativa. -->
+<!-- 											</li> -->
+
+<!-- 										</ul> -->
+<!-- 									</div> -->
+
+<!-- 								</div> -->
+								 <!-- FIN 0 Sin supervisiones --> 
+								 
+								<!-- INICIO  2 CASO = DSE  -->
+								
+								<!--  FIN  2 CASO = DSE   -->
+
+								<!-- INICIO  3 CASO = DSGN -->
+								
+								<!-- FIN  3 CASO = DSGN  -->
+							</div>
+						</div>
+						<!-- Fin Cambios supervisiones -->
+						
+					</div>
+
+					<!-- --------marca fin----- -->
+
+<!-- 					<div class="col-xs-4"> -->
+<!-- 						<div class="box-date"> -->
+<!-- 							<div class="title-box"> -->
+<!-- 								Supervisiones -->
+<!-- 							</div> -->
+<!-- 							<div class="box-content"> -->
+<!-- 								<ul class="box-listado"> -->
+<!-- 									<li> -->
+<!-- 										<a href="#"> -->
+<!-- 											El dï¿½a 05.11.15 se realizï¿½ una supervisiï¿½n operativa a la Planta envasadora de GLP Repsol (01580) -->
+<!-- 										</a> -->
+<!-- 									</li> -->
+<!-- 									<li> -->
+<!-- 										<a href="#"> -->
+<!-- 											El dï¿½a 05.11.15 se realizï¿½ una supervisiï¿½n operativa a la Planta envasadora de GLP Repsol (01580) -->
+<!-- 										</a> -->
+<!-- 									</li> -->
+<!-- 									<li> -->
+<!-- 										<a href="#"> -->
+<!-- 											El dï¿½a 05.11.15 se realizï¿½ una supervisiï¿½n operativa a la Planta envasadora de GLP Repsol (01580) -->
+<!-- 										</a> -->
+<!-- 									</li> -->
+<!-- 									<li> -->
+<!-- 										<a href="#"> -->
+<!-- 											El dï¿½a 05.11.15 se realizï¿½ una supervisiï¿½n operativa a la Planta envasadora de GLP Repsol (01580) -->
+<!-- 										</a> -->
+<!-- 									</li> -->
+<!-- 									<li> -->
+<!-- 										<a href="#"> -->
+<!-- 											El dï¿½a 05.11.15 se realizï¿½ una supervisiï¿½n operativa a la Planta envasadora de GLP Repsol (01580) -->
+<!-- 										</a> -->
+<!-- 									</li> -->
+<!-- 									<li> -->
+<!-- 										<a href="#"> -->
+<!-- 											El dï¿½a 05.11.15 se realizï¿½ una supervisiï¿½n operativa a la Planta envasadora de GLP Repsol (01580) -->
+<!-- 										</a> -->
+<!-- 									</li> -->
+<!-- 								</ul> -->
+<!-- 							</div> -->
+<!-- 						</div> -->
+<!-- 					</div> -->
+
+					<!-- OSINE_SFS-1063 - Fin -->
+					
+					
+					
+					
+									
+				</div>
+			</div>
+			<div id="divImagePrincipal" style="">
+					<img src="/seguridad/images/page_principal.jpg" width="100%" class="mCS_img_loaded">
+			</div>							
+		</div></div><div id="mCSB_1_scrollbar_vertical" class="mCSB_scrollTools mCSB_1_scrollbar mCS-dark-3 mCSB_scrollTools_vertical" style="display: none;"><div class="mCSB_draggerContainer"><div id="mCSB_1_dragger_vertical" class="mCSB_dragger" style="position: absolute; min-height: 30px; height: 0px; top: 0px;" oncontextmenu="return false;"><div class="mCSB_dragger_bar" style="line-height: 30px;"></div></div><div class="mCSB_draggerRail"></div></div></div></div>		
+	</div>	
+</div>
+<!-- OSINE_SFS-1063 - Inicio -->
+<!--  Expediente -->
+<div class="modal fade" id="expediente" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+				<h4 class="modal-title" id="myModalLabel"><i></i>NRO. DE EXPEDIENTE: <span>201300003124</span></h4>
+			</div>
+			<div class="modal-body">
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Fizcalizado:</label>
+							<input type="text" class="form-control blue" value="Fusce pellentesque" readonly="readonly">            
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Unidad Operativa:</label>
+							<input type="text" class="form-control blue" value="Praesent placerat risus quis eros" readonly="readonly">           
+						</div>
+					</div>          
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Multa en U.I.T.:</label>
+							<input type="text" class="form-control blue" value="S/.239,883.50" readonly="readonly">           
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Multa en S/. (valor vigente UIT):</label>
+							<input type="text" class="form-control blue" value="S/.239,883.50" readonly="readonly">           
+						</div>
+					</div>          
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Multa en Kilowatt:</label>
+							<input type="text" class="form-control blue" value="S/.22,239.00" readonly="readonly">            
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Monto total pagado:</label>
+							<input type="text" class="form-control blue" value="S/.161,239.00" readonly="readonly">           
+						</div>
+					</div>          
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Monto total Pendiente:</label>
+							<input type="text" class="form-control blue" value="S/.46,254.50" readonly="readonly">            
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Resoluciï¿½n Primera Instancia:</label>
+							<input type="text" class="form-control blue" value="1597-2015-OS/GFHL" readonly="readonly">           
+						</div>
+					</div>          
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Fecha de Emisiï¿½n Resoluciï¿½n:</label>
+							<input type="text" class="form-control blue" value="13/06/2006" readonly="readonly">            
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Fecha de Notificaciï¿½n:</label>
+							<input type="text" class="form-control blue" value="21/07/2006" readonly="readonly">            
+						</div>
+					</div>          
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Estado Procesal:</label>
+							<input type="text" class="form-control blue" value="Resoluciï¿½n notificada" readonly="readonly">           
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label>Estado del Procedimiento Coactivo:</label>
+							<input type="text" class="form-control blue" value="Ejecuciï¿½n" readonly="readonly">           
+						</div>
+					</div>          
+				</div>
+			</div>
+			<div class="modal-footer text-center">                    
+				<button type="button" class="btn btn-primary" data-dismiss="modal">Imprimir</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Cierra Expediente -->
+
+<!--  Modal DSE 1 -->
+<div class="modal fade modal-dse" id="superv-DSE-1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+				<h4 class="modal-title" id="myModalLabel"><i></i>DETALLE DE SUPERVISIï¿½N</h4>
+			</div>
+			<div class="modal-body">
+				<div class="title-modal">
+					Supervisiï¿½n de la Implementaciï¿½n del Esquema de Rechazo Automático de Carga y Generaciï¿½n - Procemiento 498
+				</div>
+			
+				<div class="col-inline-boot">				
+					<div class="row">
+						<div class="col-xs-3 form-inline">						
+							<label class="lbl-tit">Año:</label>
+							<!--  <label>2015</label>-->							
+							<label class="aniooo"></label> 									
+																			
+						</div>
+						<div class="col-xs-6 form-inline">
+							<label class="lbl-tit">Expediente:</label>
+							<!--  <label>Exp. 0001</label>-->
+							<label class="numExpediente"></label>
+						</div>
+						<div class="col-xs-3 form-inline oficiosDse">
+							<label class="lbl-tit">Oficios:</label>
+							<a href="#table-hidden" class="btn-ver-mas btnVerMas" data-target="#table-hidden" aria-controls="#table-hidden" aria-expanded="false" data-toggle="collapse" role="button">
+								Ver más
+							</a>
+							
+							<a href="#table-hidden" class="btn-ver-mas btnVerMenos" data-target="#table-hidden" aria-controls="#table-hidden" aria-expanded="false" data-toggle="collapse" role="button" style="display: none;">
+								Ver menos
+							</a>
+																					
+						</div>    
+					</div>
+				</div>
+				<div class="collapse" id="table-hidden">
+					<div class="table-responsive">
+						<table class="table table-bordered text-center"> 
+
+							<thead class="CabeceraOficio">
+								<tr>
+									<th>Nombre del Oficio</th> 
+									<th class="cell-md">Descarga</th> 
+								</tr> 
+							</thead>
+							 
+							<tbody class="nombreArchivoOficio">
+								<!--													
+								<tr> 
+									<td>Oficio 1609 - Reglamento 3909</td>									
+									<td></td>									
+									<td class="text-center">
+										<a href="#" class="btn-descargar2"></a>
+									</td> 
+								</tr>								
+								 -->
+								<!-- 
+								<tr> 
+									<td>Oficio 2212 - Reglamento 2112</td> 
+									<td class="text-center">
+										<a href="#" class="btn-descargar2"></a>
+									</td> 
+								</tr>
+								 --> 
+							</tbody> 
+						</table>
+					</div>
+				</div>
+				<div class="table-responsive">
+					<table class="table table-bordered text-center"> 
+						<thead class="cabeceraZona">
+							<tr>
+								<th class="cell-md">Zona</th> 
+								<th>Fecha de Supervisiï¿½n</th> 
+								<th class="cell-md">Acta de Inspecciï¿½n</th> 
+							</tr> 
+						</thead> 
+						<tbody class="nomZon">
+							<!--
+							<tr> 
+								<td>Zona 1</td> 
+								<td class="nombreZona"></td>								
+								<td class="fechaSupervision"></td> 
+								<td class="text-center">
+									<a href="#" class="btn-descargar2"></a>
+								</td> 
+							</tr>
+							-->
+							<!-- 
+							<tr> 
+								<td>Zona 2</td> 
+								<td>25 / 05 / 2016</td> 
+								<td class="text-center">
+									<a href="#" class="btn-descargar2"></a>
+								</td> 
+							</tr>
+							 -->  
+						</tbody> 
+					</table>
+				</div>
+				<div class="col-inline-boot labels-modal-table">
+					<div class="row">
+						<div class="col-xs-2 form-inline">
+							<label class="lbl-tit">Informe:</label>
+							<a href="#" class="btn-descargar2 info"></a>
+						</div>
+						<div class="col-xs-4 form-inline">
+							<label class="lbl-tit">Fecha Informe:</label>
+							<!--<label>10/11/2016</label>-->
+							<label class="fechaCreacion"></label>
+						</div>
+						<div class="col-xs-6 form-inline campo-superv">
+							<label class="lbl-tit">Resultado:
+							</label>
+							<label id="result"></label>
+						</div>    
+					</div>
+				</div>
+
+			</div>
+			
+			<div class="modal-footer text-center">                    
+				<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!--	Mostrar Comunicaciï¿½n -->
+<div class="modal fade" id="mostrarComunicado2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+        <h4 class="modal-title" id="myModalLabel"><i></i><label class="lbl-tit" id="lblTitulo2"></label></h4>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+        	<div class="col-lg-12">
+        		<div class="form-group">		        				        			
+        			<label id="lblMensaje2"></label>        		
+        		</div>
+        	</div>
+        	<div class="col-lg-12">
+        		<div class="form-group">
+        		    <label id="lblFecha2"></label> <label id="lblHora2"></label>        		    				        		    		        				        							        			       
+        		</div>
+        	</div>
+        </div>
+      </div>
+      <div class="modal-footer">      			      	
+      	<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>		      	
+      </div>
+    </div>
+  </div>
+</div> 
+<!-- Cierra Comunicaciï¿½n -->
+
+<!--	Mostrar Comunicaciï¿½n -->
+<div class="modal fade" id="mostrarComunicado" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+        <h4 class="modal-title" id="myModalLabel"><i></i><label class="lbl-tit" id="lblTitulo"></label></h4>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+        	<div class="col-lg-12">
+        		<div class="form-group">		        				        			
+        			<label id="lblMensaje"></label>        		
+        		</div>
+        	</div>
+        	<div class="col-lg-12">
+        		<div class="form-group">
+        		    <label id="lblFecha"></label> <label id="lblHora"></label>        		    				        		    		        				        							        			       
+        		</div>
+        	</div>	        	
+        </div>
+      </div>
+      <div class="modal-footer">      			      	
+      	<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>		      	
+      </div>
+    </div>
+  </div>
+</div> 
+<!-- Cierra Comunicaciï¿½n -->
+
+<!--	Mostrar VerTodos -->
+<div class="modal fade" id="verTodos" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+        <h4 class="modal-title">Notificaciones</h4>
+      </div>
+      <div class="modal-body">
+          
+		                
+		                        
+		                        
+        	         	
+        
+      </div>
+      <div class="modal-footer">      			      	
+      	<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>		      	
+      </div>
+    </div>
+  </div>
+</div> 
+
+
+<script type="text/javascript">
+	$("#tabToEnabled").val( '1');
+	var showImagePrincipal = '0';
+	if (showImagePrincipal == 0){
+		$("#divImagePrincipal").css('display','');
+		$(".box-wrap").css('display','none');		
+	}
+	
+	function mostrarComunicado(id){
+// 	   var titulo = $("#hddTitulo"+id).val();
+// 	   var mensaje = $("#hddMensaje"+id).val();
+// 	   var fecha = $("#hddFecha"+id).val();
+// 	   var hora = $("#hddHora"+id).val();
+	   var codigo = $("#hddCodigo"+id).val();
+	   
+	   $.ajax({				
+			url: baseURL + "usuario/getComunicado",
+			type: "get",
+			data: {	cod:codigo							
+				},
+			success: function(response){					
+					if(response != null) {
+// 						$('#alertas').modal('show'); 
+						$("#lblTitulo").text(response.titulo);
+						$("#lblMensaje").text(response.mensaje);
+						$("#lblFecha").text(response.fecha);
+						$("#lblHora").text(response.hora);		
+					} else {
+						mensaje('info','No existen mensajes a mostrar.');
+					}
+				
+					
+			},
+			error:  function(){
+					}
+			});
+	}
+	
+	function mostrarComunicado2(id){
+// 	   var titulo = $("#hddTitulo2"+id).val();
+// 	   var mensaje = $("#hddMensaje2"+id).val();
+// 	   var fecha = $("#hddFecha2"+id).val();
+// 	   var hora = $("#hddHora2"+id).val();
+	   var codigo = $("#hddCodigo2"+id).val();
+	   var verM = $("#verTodos");
+	   
+	   $.ajax({				
+			url: baseURL + "usuario/getComunicado",
+			type: "get",
+			data: {	cod:codigo							
+				},
+			success: function(response){					
+					if(response != null) {
+						$("#lblTitulo2").text(response.titulo);
+						$("#lblMensaje2").text(response.mensaje);
+						$("#lblFecha2").text(response.fecha);
+						$("#lblHora2").text(response.hora);		
+					} else {
+						mensaje('info','No existen mensajes a mostrar.');
+					}
+				
+					
+			},
+			error:  function(){
+					}
+			});
+	   
+	   verM.modal("hide");	
+	}
+	
+</script>
+<!-- Cierra Modal DSE 1 -->
+<!-- OSINE_SFS-1063 - Fin -->
+			
+			<!-- Cierra Ajax Load -->
+		</div>
+		<!-- Cierra cuerpo APP -->
+		<!-- Footer -->
+		<footer class="footer">
+			<span class="copyright">
+				Todos los derechos reservados - Osinergmin copyright 2016
+			</span>
+<!--			<a href="#" class="by">-->
+<!--				Powered by-->
+<!--			</a>-->
+		</footer>
+		<!-- Cierra Footer -->
+	</div>	
+	<!--</pull-main-content>-->    
+    <div class="box-alert-accion" style="display:none;">
+    	<span class="ico-accion icono_mensaje"></span>
+        <span class="label-accion">mensaje por defecto de prueba</span>    	
+    </div>
+	<!-- Modales -->
+		<!-- Editar Foto -->
+		<div class="modal fade" id="editarFoto" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+		        <h4 class="modal-title" id="myModalLabel"><i></i>Editar / Subir Foto</h4>
+		      </div>
+		      <div class="modal-body">
+		        <div class="row">
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        		     <form id="formFotoUsuario">
+		        			   <label>Adjuntar imagen:</label>
+		        			   <input type="file" name="fileFotoUsuario" id="fileFotoUsuario" class="form-control" onchange="mostrarVistaPrevia(this)">
+		        			   <input type="hidden" name="nombreArchivo" id="hddFileNameFotoUsuario">
+		        			   <span class="capacidad">Tamaño de la Imagen 45px x 45px</span>		        			  
+		        			 </form>    		
+		        		</div>
+		        		<div id="divVistaPrevia"></div>
+		        		<img id="imgVistaPrevia">		        		                        	        		 	        		
+		        	</div>	        	
+		        </div>
+		      </div>
+		      <div class="modal-footer">  
+		      	<button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>    	
+		      	<button type="button" name="btnSubirFoto" id="btnSubirFoto" class="btn btn-primary" data-dismiss="modal">Subir</button>		      	
+		      </div>
+		    </div>
+		  </div>
+		</div>
+		<!-- Cierra Editar Foto -->
+
+		<!-- Registrar Correo -->
+		<div class="modal fade" id="registrarCorreo" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+		        <h4 class="modal-title" id="myModalLabel"><i></i>Registrar Correo</h4>
+		      </div>
+		      <div class="modal-body">
+		        <div class="row">
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        			<label>Ingresar el correo que desea registrar:</label>		        			
+		        			<input type="text" name="txtCorreo" id="txtCorreo" class="form-control">        		
+		        		</div>
+		        	</div>	        	
+		        </div>
+		      </div>
+		      <div class="modal-footer">      			      	
+		      	<button type="button" name="btnCancelarCorreo" id="btnCancelarCorreo" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+		      	<button type="button" name="btnEnviarCorreo" id="btnEnviarCorreo" class="btn btn-primary" data-dismiss="modal">Enviar</button>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+		<!-- Cierra Registrar Correo -->	
+		<!-- Cerrar Sesión -->
+		<div class="modal fade" id="cerrarSesion" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+		        <h4 class="modal-title" id="myModalLabel"><i></i>Aviso</h4>
+		      </div>
+		      <div class="modal-body">
+		        <div class="aviso">
+		        	<span class="icono-aviso"></span>
+		        	<span class="msj-aviso">		        		
+		        		Usted está seguro de cerrar sesión
+		        	</span>
+		        </div>
+		      </div>
+		      <div class="modal-footer text-center">      			      	
+		      	<button type="button" name="btnCerrarSesion" id="btnCerrarSesion" class="btn btn-default" data-dismiss="modal">Confirmar</button>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+		<!-- Cierra Cerrar Sesión -->
+		<!-- Cambiar Contraseña -->
+		<div class="modal fade" id="cambiarContrasena" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+		        <h4 class="modal-title" id="myModalLabel"><i></i>Cambiar contraseña</h4>
+		      </div>		      
+		      <div class="modal-body">
+		      	<input type="hidden" name="codigo" id="txtCodigo" value="98649">
+		      	<div class="row">
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        			<label>Usuario:</label>		        			
+		        			<input type="text" name="txtUsuario" id="txtUsuario" class="form-control" value="A &amp; F SAYANY S.A.C." readonly="readonly">
+		        		</div>		        		
+		        	</div>
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        			<label>Login:</label>
+		        			<input type="text" name="txtLogin" id="txtLogin" class="form-control" value="16481000" readonly="readonly">
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        			<label>Password (*):</label>
+		        			<input type="password" name="txtPassword" id="txtPassword" class="form-control">
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        			<label>Confirmar Password (*):</label>
+		        			<input type="password" name="txtConfirmaPassword" id="txtConfirmaPassword" class="form-control">
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-12">
+		        		<div class="form-group">
+		        			<label>(*) Campos obligatorios</label>
+		        		</div>
+		        	</div>			        	
+		        </div>
+		       </div>
+		      <div class="modal-footer text-center">      			      	
+					<button type="button" name="btnAceptar" id="btnAceptar" class="btn btn-primary" data-dismiss="modal">Aceptar</button>
+		      		<button type="button" name="btnCerrar" id="btnCerrar" class="btn btn-default" data-dismiss="modal">Cerrar</button>		      					
+		      	</div>			     
+		    </div>
+		  </div>
+		</div>	
+		<!-- Cierre Cambiar Contraseña -->
+		<!--  Expediente -->
+		<div class="modal fade" id="expediente" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		  <input class="idExpediente" type="hidden">
+		  <input class="idCliente" type="hidden">
+		  <input class="codOsinergmin" type="hidden">
+		  <input class="idResolucion" type="hidden">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+		        <h4 class="modal-title" id="myModalLabel"><i></i>NRO. DE EXPEDIENTE: <span class="nroExpediente">201300003124</span></h4>
+		      </div>
+		      <div class="modal-body">
+		        <div class="row">
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Fiscalizado:</label>
+		        			<input readonly="readonly" type="text" class="fiscalizado form-control blue" value="Fusce pellentesque">        		
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Unidad Operativa:</label>
+		        			<input readonly="readonly" type="text" class="unidadOperativa form-control blue" value="Praesent placerat risus quis eros">        		
+		        		</div>
+		        	</div>        	
+		        </div>
+		        <div class="row">
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Multa en U.I.T.:</label>
+		        			<input readonly="readonly" type="text" class="multaEnUIT form-control blue" value="S/.239,883.50">        		
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Multa en S/. (valor vigente UIT):</label>
+		        			<input readonly="readonly" type="text" class="multaEnSoles form-control blue" value="S/.239,883.50">        		
+		        		</div>
+		        	</div>        	
+		        </div>
+		        <div class="row">
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Multa en Kilowatt:</label>
+		        			<input readonly="readonly" type="text" class="multaKW form-control blue" value="S/.22,239.00">        		
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Monto Total Pagado:</label>
+		        			<input readonly="readonly" type="text" class="montoTotalPagado form-control blue" value="S/.161,239.00">        		
+		        		</div>
+		        	</div>        	
+		        </div>
+		        <div class="row">
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Monto Total Pendiente:</label>
+		        			<input readonly="readonly" type="text" class="montoTotalPendiente form-control blue" value="S/.46,254.50">        		
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Resolución Primera Instancia:</label>
+		        			<input readonly="readonly" type="text" class="resol1ra form-control blue" value="1597-2015-OS/GFHL">        		
+		        		</div>
+		        	</div>        	
+		        </div>
+		        <div class="row">
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Fecha de Emisión Resolución:</label>
+		        			<input readonly="readonly" type="text" class="fechaEmisionResol form-control blue" value="13/06/2006">        		
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Fecha de Notificación:</label>
+		        			<input readonly="readonly" type="text" class="fechaNotificacion form-control blue" value="21/07/2006">        		
+		        		</div>
+		        	</div>        	
+		        </div>
+		        <div class="row">
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Estado Procesal:</label>
+		        			<input readonly="readonly" type="text" class="estadoProcesal form-control blue" value="Resolución notificada">        		
+		        		</div>
+		        	</div>
+		        	<div class="col-lg-6">
+		        		<div class="form-group">
+		        			<label>Estado del Procedimiento Coactivo:</label>
+		        			<input readonly="readonly" type="text" class="estadoCoactivo form-control blue" value="Ejecución">        		
+		        		</div>
+		        	</div>        	
+		        </div>
+		      </div>
+		      <div class="modal-footer text-center">      			      	
+		      	<button type="button" class="btnImprimir btn btn-primary">Imprimir</button>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+		<!-- Cierra Expediente -->
+		<!-- Alertas -->
+		<div class="modal fade in" id="alertas" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="false" style="display: block;">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">Close</span></button>
+		        <h4 class="modal-title" id="myModalLabel"><i></i>Mensajes</h4>
+		      </div>		      
+		      <div class="modal-body">
+		      	<table class="table" id="tableAlertas">
+				  <thead>
+				    <tr>
+				      <th scope="col">#</th>
+				      <th scope="col">Titulo</th>
+				      <th scope="col">Archivo</th>
+				      <th scope="col"></th>
+				    </tr>
+				  </thead>
+				  <tbody>
+				  <tr><th scope="row">1</th><td>ALERTA FENÓMENO EL NIÑO COSTERO</td><td></td><td><a href="#" onclick="mostrarMensaje(0)">Ver</a></td></tr><tr><th scope="row">2</th><td>ALERTA FENÓMENO EL NIÑO COSTERO</td><td>Comunicado_Of_ENFEN N° 03-2026.pdf</td><td><a href="#" onclick="mostrarMensaje(1)">Ver</a></td></tr><tr><th scope="row">3</th><td>COMUNICADO</td><td>Comunicado_Fenómenos Naturales.pdf</td><td><a href="#" onclick="mostrarMensaje(2)">Ver</a></td></tr><tr><th scope="row">4</th><td>COMUNICADO</td><td></td><td><a href="#" onclick="mostrarMensaje(3)">Ver</a></td></tr></tbody>
+				 </table>
+		       </div>
+		      <div class="modal-footer text-center">      			      	
+		      		<button type="button" name="btnCerrar" id="btnCerrar" class="btn btn-default" data-dismiss="modal">Cerrar</button>		      					
+		      	</div>			     
+		    </div>
+		  </div>
+		</div>
+		<!-- Cierra Alertas -->
+	<!-- Cierra Modales -->
+					
+	<!--JS-->
+	<script type="text/javascript" src="/seguridad/Scripts/jquery/jquery-1.11.1.js"></script>
+	<script type="text/javascript" src="/seguridad/Content/bootstrap/js/bootstrap.js"></script>
+	<script type="text/javascript" src="/seguridad/Scripts/bootstrap-jquery-ui/js/jquery-ui.js"></script>
+	<script type="text/javascript" src="/seguridad/Scripts/app/jquery.mCustomScrollbar.js"></script>
+	<script type="text/javascript" src="/seguridad/Scripts/app/placeholder.js"></script>
+	<script type="text/javascript" src="/seguridad/Scripts/app/common.js"></script>
+	<script type="text/javascript" src="/seguridad/javascript/componente/componentes.js"></script>
+	
+		
+	<!-- OSINE_SFS-1063 - Inicio -->
+		
+	<!-- OSINE_SFS-1063 - Fin -->
+	<script type="text/javascript" src="/seguridad/javascript/third-party/jquery-download.js"></script>
+	<script type="text/javascript" src="/seguridad/javascript/third-party/jquery-migrate-1.0.0.min.js"></script>	
+	
+	<script type="text/javascript">
+		
+	$(function(){
+		columResize();				
+		columResizeInbox();
+		heightMenuOpen();
+		correoDrop();
+		tabLeftPanel_tabToEnabled();
+		nav();
+		navSub();
+		navSubTercer();
+
+		//$('#dropNotificaciones').dropdown('toggle');
+
+		$(".inbox").mCustomScrollbar({
+			theme:"dark-3",
+            scrollbarPosition:"outside"
+		});
+
+		$(".scroll-tab").mCustomScrollbar({
+			theme:"dark-3",
+            scrollbarPosition:"outside"
+		});
+
+		$(".scroll-calendar").mCustomScrollbar({
+			theme:"dark-3",
+            scrollbarPosition:"outside"
+		});
+
+		$(".scroll-noti").mCustomScrollbar({
+			theme:"dark-3",
+            scrollbarPosition:"outside"
+		});
+		
+		$(".box-content-filter").mCustomScrollbar({
+			theme:"dark-3",
+            scrollbarPosition:"outside"
+		});
+
+		$(".box-content").mCustomScrollbar({
+			theme:"dark-3",
+            scrollbarPosition:"outside"
+		});
+		
+		$('input, textarea').placeholder();
+	});
+	
+	function tabLeftPanel_tabToEnabled(){
+		
+		var tabToEnabled = $("#tabToEnabled").val();
+		$("#content-pvo div.tab-hide").hide(); //Hide all content
+		$('#tab-pvo li a').click(function(e) {
+	        e.preventDefault();
+	        if ($(this).attr("id") == "current"){ //detection for current tab
+	         return       
+	        }
+	        else{             
+	        $("#content-pvo div.tab-hide").hide(); //Hide all content
+	        $("#tab-pvo li").attr("id",""); //Reset id's
+	        $(this).parent().attr("id","current"); // Activate this
+	        $( $(this).attr('href')).fadeIn(); // Show content for current tab
+	        }
+	    });		
+		 
+	     $("#tab-pvo li").attr("id",""); //Reset id's
+		 $("#tab-pvo li:nth-child("+tabToEnabled+")").attr("id","current"); // Activate first tab
+		 $("#content-pvo div.tab-hide:nth-child("+tabToEnabled+")").fadeIn();
+	}
+	
+	
+	</script>
+	
+<div class="modal-backdrop fade in"></div></body></html>
